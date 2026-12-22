@@ -1,0 +1,78 @@
+-- ShopSphere MySQL 8.0 Database Schema
+-- Matches the React frontend DTOs and Spring Boot JPA entities
+
+CREATE DATABASE IF NOT EXISTS shopsphere_db;
+USE shopsphere_db;
+
+CREATE TABLE users (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  full_name VARCHAR(120) NOT NULL,
+  email VARCHAR(160) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('CUSTOMER', 'ADMIN') NOT NULL DEFAULT 'CUSTOMER',
+  status ENUM('ACTIVE', 'SUSPENDED') NOT NULL DEFAULT 'ACTIVE',
+  phone VARCHAR(40),
+  default_address VARCHAR(255),
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE categories (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL UNIQUE,
+  slug VARCHAR(120) NOT NULL UNIQUE,
+  description VARCHAR(255),
+  icon VARCHAR(40) DEFAULT 'tag',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE products (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  sku VARCHAR(40) NOT NULL UNIQUE,
+  name VARCHAR(160) NOT NULL,
+  category_id BIGINT NOT NULL,
+  price DECIMAL(10, 2) NOT NULL,
+  compare_at_price DECIMAL(10, 2),
+  stock INT NOT NULL DEFAULT 0,
+  rating DECIMAL(2, 1) DEFAULT 4.8,
+  review_count INT DEFAULT 0,
+  popularity INT DEFAULT 80,
+  featured BOOLEAN DEFAULT FALSE,
+  best_seller BOOLEAN DEFAULT FALSE,
+  special_offer BOOLEAN DEFAULT FALSE,
+  status ENUM('ACTIVE', 'OUT_OF_STOCK', 'ARCHIVED') NOT NULL DEFAULT 'ACTIVE',
+  image_url VARCHAR(255) NOT NULL,
+  description TEXT,
+  specs_json JSON,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_product_category FOREIGN KEY (category_id) REFERENCES categories(id)
+);
+
+CREATE TABLE orders (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  order_code VARCHAR(30) NOT NULL UNIQUE,
+  user_id BIGINT NOT NULL,
+  full_name VARCHAR(120) NOT NULL,
+  street_address VARCHAR(200) NOT NULL,
+  city VARCHAR(80) NOT NULL,
+  postal_code VARCHAR(20) NOT NULL,
+  phone VARCHAR(40) NOT NULL,
+  payment_method VARCHAR(80) NOT NULL,
+  subtotal DECIMAL(10, 2) NOT NULL,
+  shipping DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+  tax DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+  total_amount DECIMAL(10, 2) NOT NULL,
+  status ENUM('PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED') NOT NULL DEFAULT 'PROCESSING',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_order_user FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE order_items (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  order_id BIGINT NOT NULL,
+  product_id BIGINT NOT NULL,
+  product_name VARCHAR(160) NOT NULL,
+  unit_price DECIMAL(10, 2) NOT NULL,
+  quantity INT NOT NULL,
+  CONSTRAINT fk_item_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+  CONSTRAINT fk_item_product FOREIGN KEY (product_id) REFERENCES products(id)
+);
