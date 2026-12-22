@@ -1,4 +1,10 @@
 # ShopSphere — Full-Stack E-Commerce Platform
+ShopSphere is a complete, responsive e-commerce storefront and admin portal.
+
+## 🚀 Live Demo
+
+Explore the live ShopSphere E-Commerce Platform:
+🔗 **Live Website:** https://lustrous-starlight-aefc0d.netlify.app
 
 ShopSphere is a complete, responsive e-commerce storefront and admin portal designed for a **React + Java Spring Boot + MySQL** architecture.
 
